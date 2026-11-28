@@ -25,6 +25,12 @@ TODO: Document setup steps.
 
 TODO: Document development workflow.
 
+## Pre-push checks
+
+Lefthook runs the license check, pytest, and TruffleHog in that order via
+scripts in `.lefthook/pre-push/`. These checks also run when pushing another
+branch from an up-to-date `main`.
+
 ## Commit Conventions
 
 Commits follow Conventional Commits: `<type>(<scope>): <description>`
