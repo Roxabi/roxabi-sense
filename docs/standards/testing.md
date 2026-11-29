@@ -1,6 +1,6 @@
 # Testing Standards
 
-Project-specific testing conventions. Agents read this via `{standards.testing}`.
+Project-specific testing conventions.
 
 > Universal patterns (Testing Trophy, mock boundaries, coverage anti-patterns, flaky test classification) are embedded in the `tester` agent.
 > This file documents **your project's specific** testing setup.

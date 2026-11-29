@@ -1,11 +1,6 @@
 # Frontend Patterns — roxabi-sense
 
-**No product frontend.** Declared in `.dev/stack.yml`:
-
-```yaml
-frontend:
-  framework: none
-```
+**No product frontend.**
 
 ## What this means
 

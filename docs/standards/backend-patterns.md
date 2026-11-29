@@ -1,6 +1,6 @@
 # Backend Patterns — roxabi-sense
 
-Project-specific conventions. Agents read this via `{standards.backend}`.
+Project-specific conventions.
 
 ## Stack
 

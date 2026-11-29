@@ -17,7 +17,7 @@ Content for agents lives **here** (same pattern as roxabi-factory, metalyde, spa
 | **Purpose** | `docs/PURPOSE.md` |
 | **Architecture** | `docs/ARCHITECTURE.md` |
 | **Axial ADR** | `docs/architecture/adr/001-axis-of-decomposition.md` (`axial: true`) |
-| **Stack** | `.dev/stack.yml` · Python ≥3.13 · uv · ruff · pytest · pyright · systemd `--user` |
+| **Stack** | Python ≥3.13 · uv · ruff · pytest · pyright · systemd `--user` |
 | **Human entry** | `README.md` |
 
 ## TL;DR
@@ -91,10 +91,18 @@ sense mcp                            # stdio MCP (agents spawn this)
 # Thin plugin (optional DX): plugins/roxabi-sense/  (.mcp.json → same PATH command)
 
 # Contributor / in-tree
+uv sync                              # base contributor install
 uv sync --extra mcp
 uv run sense --help
 uv run sense once
 uv run pytest && uv run ruff check && uv run pyright
+uv build                             # build the package
+uv run ruff format && uv run ruff check --fix
+
+# Optional worktree helpers (shared .venv symlink)
+# tools/worktree-setup.sh            # link the principal checkout's .venv
+# After linking, setup unsets repository-local core.hooksPath in a linked worktree.
+# tools/worktree-teardown.sh         # remove only the symlink
 ```
 
 DB default: `~/.local/share/roxabi-sense/sense.db` (override `SENSE_DB`)  
@@ -129,7 +137,7 @@ deploy/         # systemd user unit
 | **F-full** | new arch / multi-domain | + analyze |
 
 - Orchestrator: only minor one-liners; else delegate BE → `backend-dev` · tests → `tester` · docs → `doc-writer` · infra → `devops` · fixes → `fixer`
-- **No product frontend** (`stack.yml` `frontend: none`) — never spawn `frontend-dev` for this repo
+- **No product frontend** — never spawn `frontend-dev` for this repo
 - Before code: read `docs/standards/backend-patterns.md` and/or `testing.md` when non-empty; arch → `docs/architecture/` + axial ADR
 - Artifacts: `artifacts/{frames,analyses,specs,plans,visuals}/`
 - Git: Conventional Commits `<type>(<scope>): <desc>` · never force/hard/amend
@@ -146,7 +154,7 @@ deploy/         # systemd user unit
 | `docs/architecture/adr/004-meeting-sessions-parallel-track.md` | Call sessions ∥ focus (`in_call` / `tab_open`) |
 | `docs/standards/backend-patterns.md` | Collectors / store / surfaces rules |
 | `docs/standards/frontend-patterns.md` | Explicit “no product FE” |
-| `.dev/stack.yml` | Commands, QG, release component |
+| `.dev/stack.yml` | Worktree setup registration for agent tooling |
 | `artifacts/analyses/quality-audit/` | Last multi-agent quality audit (local) |
 
 ## Anti-patterns (short)

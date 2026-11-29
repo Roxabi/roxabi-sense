@@ -1,6 +1,6 @@
 # Issue Management
 
-Project-specific issue conventions. Agents read this via `{standards.issue_management}`.
+Project-specific issue conventions.
 
 > Universal patterns (severity x impact matrix, spec completeness checklist) are embedded in the `product-lead` agent.
 > This file documents **your project's specific** issue workflow.
