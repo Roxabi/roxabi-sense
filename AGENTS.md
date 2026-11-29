@@ -101,6 +101,7 @@ uv run ruff format && uv run ruff check --fix
 
 # Optional worktree helpers (shared .venv symlink)
 # tools/worktree-setup.sh            # link the principal checkout's .venv
+# After linking, setup unsets repository-local core.hooksPath in a linked worktree.
 # tools/worktree-teardown.sh         # remove only the symlink
 ```
 
@@ -153,6 +154,7 @@ deploy/         # systemd user unit
 | `docs/architecture/adr/004-meeting-sessions-parallel-track.md` | Call sessions ∥ focus (`in_call` / `tab_open`) |
 | `docs/standards/backend-patterns.md` | Collectors / store / surfaces rules |
 | `docs/standards/frontend-patterns.md` | Explicit “no product FE” |
+| `.dev/stack.yml` | Worktree setup registration for agent tooling |
 | `artifacts/analyses/quality-audit/` | Last multi-agent quality audit (local) |
 
 ## Anti-patterns (short)

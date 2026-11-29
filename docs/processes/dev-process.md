@@ -1,6 +1,6 @@
 # Development Process
 
-Project-specific development workflow. Agents read this via `{standards.dev_process}`.
+Project-specific development workflow.
 
 ## Branch Strategy
 

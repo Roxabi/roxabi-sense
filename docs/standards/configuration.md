@@ -1,6 +1,6 @@
 # Configuration
 
-How the project is configured. Agents read this via `{standards.configuration}`.
+How the project is configured.
 
 ## Environment Variables
 

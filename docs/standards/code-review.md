@@ -1,6 +1,6 @@
 # Code Review Standards
 
-Project-specific review guidelines. Agents read this via `{standards.code_review}`.
+Project-specific review guidelines.
 
 > Universal patterns (security checklist, severity definitions) are embedded in the `security-auditor` agent.
 > This file documents **your project's specific** review criteria.

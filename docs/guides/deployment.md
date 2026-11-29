@@ -1,6 +1,6 @@
 # Deployment Guide
 
-Project-specific deployment procedures. Agents read this via `{standards.deployment}`.
+Project-specific deployment procedures.
 
 > Universal patterns (CI/CD pipeline stages, Docker best practices, secret management) are embedded in the `devops` agent.
 > This file documents **your project's specific** deployment setup.

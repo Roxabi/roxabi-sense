@@ -1,6 +1,6 @@
 # Troubleshooting Guide
 
-Common issues and their solutions. Agents read this via `{standards.troubleshooting}`.
+Common issues and their solutions.
 
 ## Build Failures
 

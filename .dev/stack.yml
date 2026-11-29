@@ -1,0 +1,6 @@
+# .dev/stack.yml — only the key an agent tool reads. Everything else lives in
+# pyproject.toml, tools/qg.conf, release-please-config.json, lefthook.yml and the docs.
+schema_version: "1.0"
+commands:
+  # Read by the omp-build worktree bootstrap: links the principal checkout's .venv.
+  worktree_setup: tools/worktree-setup.sh
