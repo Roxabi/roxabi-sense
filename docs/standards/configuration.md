@@ -19,7 +19,6 @@ TODO: Document environment variables.
 <!-- Document configuration files and their purpose. Example:
   | File | Purpose | Committed? |
   |------|---------|:---:|
-  | .dev/stack.yml | Dev-core stack config | Yes |
   | .claude/dev-core.yml | Dev-core plugin config (GitHub IDs, Vercel) | Yes |
   | .env | Per-machine secrets / env vars | No (.gitignored) |
   | biome.json | Linter/formatter config | Yes |
