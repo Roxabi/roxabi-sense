@@ -11,8 +11,8 @@
 ## Prerequisites
 
 ```bash
-# durable clone or PyPI — never a feature worktree for editable install
-uv tool install -e '.[mcp]'   # from clone; --force after upgrades
+# durable clone on main or PyPI — non-editable (no -e), never a feature worktree
+uv tool install --force '.[mcp]'   # from clone; update = pull + this + restart unit
 # After release: uv tool install 'roxabi-sense[mcp]'
 
 sense install-service
@@ -58,7 +58,8 @@ Plugin `.mcp.json` is identical to the happy-path host snippet: `command = "sens
 2. `sense doctor` — FAIL on binary/mcp_sdk → reinstall from a **durable** clone:
    ```bash
    cd ~/projects/roxabi-sense
-   uv tool install -e '.[mcp]' --force
+   uv tool install --force '.[mcp]'
+   systemctl --user restart roxabi-sense.service
    ```
 3. Do **not** paste a feature-worktree path into MCP config
 4. Full matrix: [root README](../../README.md#setup-path-stable)

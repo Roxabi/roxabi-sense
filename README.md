@@ -95,12 +95,10 @@ Data plane and query plane are **separate**: MCP does not start collectors. Empt
 Prefer a **stable `sense` on PATH** so agent configs never hardcode a worktree path.
 
 ```bash
-# 1. clone (or pull) + install CLI + MCP deps into uv tool env
+# 1. clone (or pull) + copy CLI + MCP deps into the uv tool env (non-editable)
 git clone git@github.com:Roxabi/roxabi-sense.git
-cd roxabi-sense
-uv tool install -e '.[mcp]'
-# re-run after pull when the package changes:
-#   uv tool install -e '.[mcp]' --force
+cd roxabi-sense               # durable clone on main — never a feature worktree
+uv tool install --force '.[mcp]'
 # After PyPI release: uv tool install 'roxabi-sense[mcp]'
 
 # 2. data plane — user systemd unit (not the same process as MCP)
@@ -115,6 +113,23 @@ which sense                   # typically ~/.local/bin/sense
 
 # 5. optional NATS (when factory Sentinelle is ready)
 #    sense config set nats.enabled true
+```
+
+Install **non-editable** (no `-e`). `uv tool install` then copies the package into
+its tool environment, and `sense` keeps working whatever happens to the clone. An
+editable install keeps importing from its source tree: once that tree is removed
+(a worktree cleaned up after merge, say), every new `sense` process fails with
+`ModuleNotFoundError` — the systemd unit loops on restart, and MCP, the Tern
+bridge and the Meet native host stop. `sense doctor` warns on an editable install.
+
+**Update = pull + reinstall + restart.** A pull alone changes nothing that runs.
+Requires uv ≥ 0.11.20: older uv can reinstall a cached build of the previous source.
+
+```bash
+cd roxabi-sense && git pull --ff-only     # durable clone on main
+uv tool install --force '.[mcp]'          # re-copies the pulled source
+systemctl --user restart roxabi-sense.service
+sense doctor
 ```
 
 ### Tern window identity (optional)
@@ -246,13 +261,9 @@ enabled = true
 uv run --extra mcp --directory /path/to/durable/clone sense mcp
 ```
 
-Editable `uv tool install -e` must point at a **durable clone** (e.g. `~/projects/roxabi-sense`), not a feature worktree. If you delete that worktree, `sense` breaks with `ModuleNotFoundError` — reinstall:
-
-```bash
-cd ~/projects/roxabi-sense   # durable path
-uv tool install -e '.[mcp]' --force
-sense doctor
-```
+If `sense` fails with `ModuleNotFoundError`, it was installed editable from a tree
+that no longer exists. Reinstall non-editable from the durable clone and restart
+the unit, as in [Setup](#setup-path-stable).
 
 #### Privacy / trust
 
@@ -447,9 +458,11 @@ This works when the original profile directory no longer exists, provided the
 user-data root remains valid. Removal refuses modified or unowned surviving
 files; do not delete them manually as part of recovery. Process-interruption
 recovery has been tested; this is not a power-loss durability guarantee. Remove
-registration **before** moving or uninstalling the pinned executable, its
-environment or editable clone. After installing at the new stable location,
-register again. A config change does not silently migrate the active store.
+registration **before** moving or uninstalling the pinned executable or its
+environment. Reinstalling in place with `uv tool install --force` keeps the
+executable path, so the registration stays valid. After installing at a new
+stable location, register again. A config change does not silently migrate the
+active store.
 
 ### Agent sessions (Grok / Claude / Herdr·OMP / optional Cursor)
 
