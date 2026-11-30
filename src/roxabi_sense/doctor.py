@@ -23,6 +23,7 @@ from roxabi_sense.paths import default_config_path
 from roxabi_sense.report import load_status_snapshot
 from roxabi_sense.report.presence import age_seconds
 from roxabi_sense.store import SCHEMA_VERSION, SchemaVersionError
+from roxabi_sense.util.install import REINSTALL_HINT, install_status
 
 CheckStatus = Literal["ok", "warn", "fail"]
 
@@ -69,6 +70,7 @@ def run_doctor(cfg: SenseConfig) -> DoctorReport:
     checks: list[Check] = [
         Check(name="package", status="ok", detail=f"roxabi-sense {__version__}"),
         _check_binary(),
+        _check_install(),
         _check_config(cfg),
         _check_db(cfg.db_path),
         *_check_store_and_presence(cfg),
@@ -117,8 +119,13 @@ def _check_binary() -> Check:
         name="binary",
         status="warn",
         detail="sense not on PATH (dev uv run still works)",
-        hint="uv tool install -e '.[mcp]'  # see README install matrix",
+        hint="uv tool install --force '.[mcp]'  # durable clone, see README Setup",
     )
+
+def _check_install() -> Check:
+    status, detail = install_status()
+    hint = REINSTALL_HINT if status == "warn" else None
+    return Check(name="install", status=status, detail=detail, hint=hint)
 
 def _check_config(cfg: SenseConfig) -> Check:
     path = default_config_path()
@@ -285,6 +292,6 @@ def _check_mcp_sdk() -> Check:
             name="mcp_sdk",
             status="fail",
             detail="mcp package not importable",
-            hint="uv tool install -e '.[mcp]' --force   # or: uv sync --extra mcp",
+            hint="uv tool install --force '.[mcp]'   # or: uv sync --extra mcp",
         )
     return Check(name="mcp_sdk", status="ok", detail="mcp SDK importable")

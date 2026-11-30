@@ -78,7 +78,7 @@ Canonical greps:
 
 ```bash
 # Operator install (PATH-stable — preferred for MCP host configs)
-uv tool install -e '.[mcp]'          # from durable clone; --force after pull
+uv tool install --force '.[mcp]'     # durable clone on main, ¬-e · update = pull + this + restart unit
 sense install-service
 systemctl --user enable --now roxabi-sense.service
 sense doctor                         # DoD: db + last_tick + mcp SDK

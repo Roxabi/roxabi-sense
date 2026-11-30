@@ -100,12 +100,12 @@ Heartbeat consumers must call **`care_brief`**, not `day_recap`.
 | Layer | Process | Install |
 |-------|---------|---------|
 | Data plane | `sense daemon` / systemd `--user` | `sense install-service` + enable unit |
-| Query plane | `sense` CLI + `sense mcp` stdio | `uv tool install -e '.[mcp]'` → `sense` on PATH |
+| Query plane | `sense` CLI + `sense mcp` stdio | `uv tool install --force '.[mcp]'` (non-editable) → `sense` on PATH |
 | Agent DX | host MCP config **or** thin plugin | `command = "sense"`, `args = ["mcp"]` (no worktree path); see `plugins/roxabi-sense/` |
 
 ```bash
 # PATH-stable (operator machines) — preferred for agent spawn
-uv tool install -e '.[mcp]'          # from durable clone; --force after upgrades
+uv tool install --force '.[mcp]'     # durable clone on main, no -e; update = pull + this + restart unit
 # After release: uv tool install 'roxabi-sense[mcp]'
 sense install-service && systemctl --user enable --now roxabi-sense.service
 sense doctor                         # DoD before wiring hosts
