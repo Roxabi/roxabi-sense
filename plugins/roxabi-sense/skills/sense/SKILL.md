@@ -28,10 +28,10 @@ which sense && sense doctor
 
 | Symptom | Action |
 |---------|--------|
-| `sense: command not found` | Install: `uv tool install -e '.[mcp]'` from a **durable** clone (or PyPI `roxabi-sense[mcp]`). See repo README install matrix. |
+| `sense: command not found` | Install non-editable: `uv tool install --force '.[mcp]'` from a **durable** clone on main, no `-e` (or PyPI `roxabi-sense[mcp]`). See repo README § Setup. |
 | doctor FAIL / offline | `systemctl --user status roxabi-sense.service` · enable unit · check `last_tick` |
 | MCP tools missing in host | Restart agent session; confirm MCP entry is `sense` + `mcp` on PATH (plugin `.mcp.json` or host snippets) |
-| `ModuleNotFoundError` on `sense` | Editable install pointed at deleted worktree → reinstall `--force` from durable clone |
+| `ModuleNotFoundError` on `sense` | Editable install pointed at a deleted tree → reinstall non-editable from the durable clone (`uv tool install --force '.[mcp]'`), restart the unit |
 
 ## Tools (MCP `roxabi-sense`)
 

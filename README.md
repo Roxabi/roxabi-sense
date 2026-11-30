@@ -122,11 +122,12 @@ editable install keeps importing from its source tree: once that tree is removed
 `ModuleNotFoundError` — the systemd unit loops on restart, and MCP, the Tern
 bridge and the Meet native host stop. `sense doctor` warns on an editable install.
 
-**Update = pull + reinstall + restart.** A pull alone changes nothing that runs:
+**Update = pull + reinstall + restart.** A pull alone changes nothing that runs.
+Requires uv ≥ 0.11.20: older uv can reinstall a cached build of the previous source.
 
 ```bash
 cd roxabi-sense && git pull --ff-only     # durable clone on main
-uv tool install --force '.[mcp]'          # --force picks up the new source
+uv tool install --force '.[mcp]'          # re-copies the pulled source
 systemctl --user restart roxabi-sense.service
 sense doctor
 ```

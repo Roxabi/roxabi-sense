@@ -174,7 +174,7 @@ def _check_store_and_presence(cfg: SenseConfig) -> list[Check]:
                 name="schema",
                 status="fail",
                 detail=str(exc),
-                hint="upgrade: uv tool install -e '.[mcp]' --force  (durable clone)",
+                hint="upgrade: pull the durable clone, uv tool install --force '.[mcp]', restart",
             )
         ]
     if not snap.db_exists:
