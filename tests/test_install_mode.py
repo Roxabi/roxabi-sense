@@ -12,6 +12,7 @@ import pytest
 
 from roxabi_sense.config import SenseConfig
 from roxabi_sense.doctor import run_doctor
+from roxabi_sense.surfaces.cli import main
 from roxabi_sense.util.install import UNREADABLE, install_status
 
 INFO = "roxabi_sense-0.0.1.dist-info"
@@ -30,10 +31,13 @@ def _editable(url: str) -> dict[str, Any]:
     return {"url": url, "dir_info": {"editable": True}}
 
 
-def test_non_editable_install_is_ok(tmp_path: Path) -> None:
-    clone = tmp_path / "clone"
-    clone.mkdir()
-    dist = _dist(tmp_path, {"url": clone.as_uri(), "dir_info": {}})
+@pytest.mark.parametrize("origin", [
+    {"dir_info": {}},
+    {"archive_info": {"hashes": {"sha256": "0" * 64}}},
+    {"vcs_info": {"vcs": "git", "commit_id": "0" * 40}},
+])
+def test_non_editable_install_is_ok(tmp_path: Path, origin: dict[str, Any]) -> None:
+    dist = _dist(tmp_path, {"url": (tmp_path / "clone").as_uri(), **origin})
     assert install_status(dist) == ("ok", "non-editable")
 
 
@@ -55,11 +59,39 @@ def test_editable_install_with_removed_source_warns_missing(tmp_path: Path) -> N
     assert install_status(dist) == ("warn", f"editable, source missing: {gone}")
 
 
-def test_editable_source_with_non_utf8_name_is_found(tmp_path: Path) -> None:
+def test_editable_source_with_non_utf8_name_is_found_and_printable(tmp_path: Path) -> None:
     worktree = tmp_path / os.fsdecode(b"wt-\xff")
     worktree.mkdir()
     dist = _dist(tmp_path, _editable(worktree.as_uri()))
-    assert install_status(dist) == ("warn", f"editable → {worktree}")
+    assert install_status(dist) == ("warn", f"editable → {tmp_path}{os.sep}wt-\\xff")
+
+
+def test_doctor_json_stays_valid_utf8_with_non_utf8_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    worktree = tmp_path / os.fsdecode(b"wt-\xff")
+    worktree.mkdir()
+    dist = _dist(tmp_path, _editable(worktree.as_uri()))
+    monkeypatch.setattr("roxabi_sense.util.install.distribution", lambda _name: dist)
+    monkeypatch.setenv("SENSE_DB", str(tmp_path / "missing.db"))
+    main(["doctor", "--json"])
+    out = capsys.readouterr().out
+    out.encode("utf-8")  # strict: a surrogate from the filename would raise here
+    checks = {c["name"]: c for c in json.loads(out)["checks"]}
+    assert checks["install"]["detail"].endswith("wt-\\xff")
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root traverses a mode-000 directory")
+def test_editable_source_behind_locked_directory_warns_not_inspectable(tmp_path: Path) -> None:
+    locked = tmp_path / "locked"
+    (locked / "src").mkdir(parents=True)
+    dist = _dist(tmp_path, _editable((locked / "src").as_uri()))
+    locked.chmod(0)
+    try:
+        status, detail = install_status(dist)
+    finally:
+        locked.chmod(0o755)
+    assert (status, detail) == ("warn", f"editable, source not inspectable: {locked / 'src'}")
 
 
 def test_editable_remote_source_is_not_read_as_a_path(tmp_path: Path) -> None:
@@ -75,6 +107,9 @@ def test_editable_remote_source_is_not_read_as_a_path(tmp_path: Path) -> None:
     '{"url": null, "dir_info": {}}',
     '{"url": "file:///x", "dir_info": {"editable": "true"}}',
     '{"url": "file:///x", "dir_info": []}',
+    '{"url": "file:///x"}',
+    '{"url": "", "dir_info": {}}',
+    '{"url": "file:///x", "dir_info": {}, "vcs_info": {"vcs": "git"}}',
 ])
 def test_malformed_record_warns(tmp_path: Path, raw: str) -> None:
     dist = _dist(tmp_path, None)

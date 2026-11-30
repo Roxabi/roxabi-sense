@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import os
 from importlib.metadata import Distribution, PackageNotFoundError, distribution
 from pathlib import Path
 from typing import Literal
 
 REINSTALL_HINT = "from the durable clone on main: uv tool install --force '.[mcp]'  (no -e)"
 UNREADABLE = "unreadable direct_url.json"
+_ORIGINS = ("dir_info", "vcs_info", "archive_info")  # PEP 610: exactly one
 
 InstallStatus = tuple[Literal["ok", "warn"], str]
 
@@ -42,17 +44,31 @@ def _classify(raw: str) -> InstallStatus:
         record = json.loads(raw)
     except ValueError:
         return "warn", UNREADABLE
-    url = record.get("url") if isinstance(record, dict) else None
-    dir_info = record.get("dir_info", {}) if isinstance(record, dict) else None
-    editable = dir_info.get("editable", False) if isinstance(dir_info, dict) else None
-    if not isinstance(url, str) or not isinstance(editable, bool):
+    if not isinstance(record, dict) or not isinstance(url := record.get("url"), str) or not url:
+        return "warn", UNREADABLE
+    origins = [key for key in _ORIGINS if key in record]
+    if len(origins) != 1 or not isinstance(record[origins[0]], dict):
+        return "warn", UNREADABLE
+    editable = record.get("dir_info", {}).get("editable", False)
+    if not isinstance(editable, bool):
         return "warn", UNREADABLE
     if not editable:
         return "ok", "non-editable"
+    return _editable_source(url)
+
+
+def _editable_source(url: str) -> InstallStatus:
     try:
         source = Path.from_uri(url)
     except ValueError:
-        return "warn", f"editable, non-local source: {url}"
-    if not source.is_dir():
-        return "warn", f"editable, source missing: {source}"
-    return "warn", f"editable → {source}"
+        shown_url = url.encode(errors="backslashreplace").decode()
+        return "warn", f"editable, non-local source: {shown_url}"
+    # Undecodable filename bytes become \xNN so JSON output stays valid UTF-8.
+    shown = os.fsencode(source).decode(errors="backslashreplace")
+    try:
+        source.stat()
+    except (FileNotFoundError, NotADirectoryError):
+        return "warn", f"editable, source missing: {shown}"
+    except OSError:
+        return "warn", f"editable, source not inspectable: {shown}"
+    return "warn", f"editable → {shown}"
