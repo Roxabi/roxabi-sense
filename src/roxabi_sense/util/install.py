@@ -6,6 +6,7 @@ import json
 import os
 from importlib.metadata import Distribution, PackageNotFoundError, distribution
 from pathlib import Path
+from stat import S_ISDIR
 from typing import Literal
 
 REINSTALL_HINT = "from the durable clone on main: uv tool install --force '.[mcp]'  (no -e)"
@@ -47,28 +48,31 @@ def _classify(raw: str) -> InstallStatus:
     if not isinstance(record, dict) or not isinstance(url := record.get("url"), str) or not url:
         return "warn", UNREADABLE
     origins = [key for key in _ORIGINS if key in record]
-    if len(origins) != 1 or not isinstance(record[origins[0]], dict):
+    if len(origins) != 1 or not isinstance(info := record[origins[0]], dict):
         return "warn", UNREADABLE
-    editable = record.get("dir_info", {}).get("editable", False)
+    if origins[0] != "dir_info":
+        return "ok", "non-editable"
+    editable = info.get("editable", False)
+    try:
+        source = Path.from_uri(url)  # PEP 610: dir_info carries an absolute file:// URL
+    except ValueError:
+        return "warn", UNREADABLE
     if not isinstance(editable, bool):
         return "warn", UNREADABLE
     if not editable:
         return "ok", "non-editable"
-    return _editable_source(url)
+    return _probe(source)
 
 
-def _editable_source(url: str) -> InstallStatus:
-    try:
-        source = Path.from_uri(url)
-    except ValueError:
-        shown_url = url.encode(errors="backslashreplace").decode()
-        return "warn", f"editable, non-local source: {shown_url}"
+def _probe(source: Path) -> InstallStatus:
     # Undecodable filename bytes become \xNN so JSON output stays valid UTF-8.
     shown = os.fsencode(source).decode(errors="backslashreplace")
     try:
-        source.stat()
+        mode = source.stat().st_mode
     except (FileNotFoundError, NotADirectoryError):
         return "warn", f"editable, source missing: {shown}"
-    except OSError:
+    except (OSError, ValueError):  # permission denied, embedded NUL…
         return "warn", f"editable, source not inspectable: {shown}"
+    if not S_ISDIR(mode):
+        return "warn", f"editable, source is not a directory: {shown}"
     return "warn", f"editable → {shown}"

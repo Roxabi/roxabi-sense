@@ -94,11 +94,18 @@ def test_editable_source_behind_locked_directory_warns_not_inspectable(tmp_path:
     assert (status, detail) == ("warn", f"editable, source not inspectable: {locked / 'src'}")
 
 
-def test_editable_remote_source_is_not_read_as_a_path(tmp_path: Path) -> None:
-    dist = _dist(tmp_path, _editable("https://example.com/roxabi-sense"))
+def test_editable_source_replaced_by_a_file_warns(tmp_path: Path) -> None:
+    worktree = tmp_path / "worktree"
+    worktree.write_text("")
+    dist = _dist(tmp_path, _editable(worktree.as_uri()))
+    assert install_status(dist) == ("warn", f"editable, source is not a directory: {worktree}")
+
+
+def test_editable_source_with_embedded_nul_warns_not_inspectable(tmp_path: Path) -> None:
+    dist = _dist(tmp_path, _editable(f"{tmp_path.as_uri()}/a%00b"))
     status, detail = install_status(dist)
     assert status == "warn"
-    assert detail.startswith("editable, non-local source")
+    assert detail.startswith("editable, source not inspectable: ")
 
 
 @pytest.mark.parametrize("raw", [
@@ -110,6 +117,8 @@ def test_editable_remote_source_is_not_read_as_a_path(tmp_path: Path) -> None:
     '{"url": "file:///x"}',
     '{"url": "", "dir_info": {}}',
     '{"url": "file:///x", "dir_info": {}, "vcs_info": {"vcs": "git"}}',
+    '{"url": "not-a-url", "dir_info": {}}',
+    '{"url": "https://example.com/roxabi-sense", "dir_info": {"editable": true}}',
 ])
 def test_malformed_record_warns(tmp_path: Path, raw: str) -> None:
     dist = _dist(tmp_path, None)
