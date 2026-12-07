@@ -12,7 +12,7 @@ Project-specific development workflow.
 ## Workflow
 
 <!-- Document the development flow for your team. Example:
-  1. /dev #N → determines tier (S / F-lite / F-full)
+  1. /dev #N → determines tier (S / M / L / XL)
   2. Frame → Spec → Plan (artifacts reviewed at each gate)
   3. Implement in worktree (git worktree add ../project-N)
   4. PR → review → fix → merge to staging

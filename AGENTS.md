@@ -23,7 +23,7 @@ Content for agents lives **here** (same pattern as roxabi-factory, metalyde, spa
 ## TL;DR
 
 - **Primary axis first** (before non-trivial edit): signal **source / collector** — not surface, not host.
-- Entry: issue → tier (S / F-lite / F-full) → [lifecycle](#dev-process-harness) → PR → independent review / fixes → green checks → explicitly authorized merge. Actions remain within explicit authorization.
+- Entry: issue → tier (S / M / L / XL) → [lifecycle](#dev-process-harness) → PR → independent review / fixes → green checks → explicitly authorized merge. Actions remain within explicit authorization.
 - All code → **worktree** off freshly fetched `origin/main` (`git fetch origin main && git worktree add <path> -b <type>/<N>-<slug> origin/main`) · rules → `docs/processes/dev-process.md` § Branch Strategy
 - ¬`--force` | ¬`--hard` | ¬`--amend` | never push without request
 - Release: **`main` only** (no staging train) · tags `roxabi-sense/vX.Y.Z` via Release Please
@@ -130,11 +130,14 @@ deploy/         # systemd user unit
 
 ## Dev process (harness)
 
-| Tier | When | Path |
-|------|------|------|
-| **S** | ≤3 files, no arch risk | implement → pr → review → ship |
-| **F-lite** | clear scope, one domain | frame → spec → plan → implement → verify → ship |
-| **F-full** | new arch / multi-domain | + analyze |
+| Tier | κ | Path |
+|------|---|------|
+| **S** | 1–3 | implement → pr → review → ship |
+| **M** | 4–6 | frame → spec → plan → implement → verify → ship |
+| **L** | 7 | M + targeted risk reviewers |
+| **XL** | 8–10 | split into children at most L before any branch or worktree; never deliver the parent |
+
+Review budget and rules: `docs/agents/issue-tracker.md`.
 
 - Orchestrator: only minor one-liners; else delegate BE → `backend-dev` · tests → `tester` · docs → `doc-writer` · infra → `devops` · fixes → `fixer`
 - **No product frontend** — never spawn `frontend-dev` for this repo
