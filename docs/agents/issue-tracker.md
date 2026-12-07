@@ -17,20 +17,31 @@ for blocked-by / blocks. A `Blocked by:` line in a body is **not** a relation.
 | Create an issue | `create --title "..."` |
 | Parent | `--parent "#N"` |
 | Blocked by | `--blocked-by "#N"` |
-| Tier | `--size S` \| `F-lite` \| `F-full` |
+| Tier | `--size S` \| `M` \| `L` \| `XL` |
 | Priority | `--priority P0` \| `P1` \| `P2` \| `P3` |
 | Change an existing issue | `set <number> <same flags>` |
 
 ### Tier is mandatory
 
 Every ticket carries a `size:` label. It is the only source of the review tier.
-A ticket without one is reviewed as `F-lite`.
+A ticket without one is reviewed as M; say so out loud.
 
-| Label | Meaning |
-|---|---|
-| `size:S` | one worktree, direct implementation |
-| `size:F-lite` | worktree + a small agent panel |
-| `size:F-full` | worktree + the full panel, test-first |
+| Label | τ | κ | Delivery and review budget |
+|---|---|---|---|
+| `size:S` | S | 1–3 | No SC→Test matrix or decision brief; one independent reviewer, at most one round. |
+| `size:M` | M | 4–6 | SC→Test matrix in the PR body; native `/feature` writes the decision brief. One independent reviewer, at most two rounds. |
+| `size:L` | L | 7 | Same as M; one independent reviewer plus one targeted reviewer per affected risk axis (authn/authz, organization isolation, migrations, external effects: real sends, payments, production). At most three rounds. |
+| `size:XL` | XL | 8–10 | Never implemented: before any branch or worktree split into children at most L via `issue-triage create --parent "#N"`; XL remains the parent and is never delivered. |
+
+### Review rules
+
+1. Review starts on the draft PR head, never plans, slices, candidates, local diffs or claims before a PR exists. Framing decisions go to the operator (`grilling`) or `codebase-design`.
+2. Review the diff against the issue's acceptance criteria, not the framing.
+3. A round is one full review of a head by the tier's reviewers, then its corrections.
+4. After corrections, the same reviewers check only the delta since the reviewed head, confirm every blocking finding is fixed and bind their verdict to the new head. This is not a new round unless the delta leaves or introduces a blocking defect; non-blocking remarks become known limits or follow-up issues.
+5. Write a witness (falsifying) test only for a blocking finding possible in normal use.
+6. The round counter belongs to the PR; renaming or re-prefixing rounds never resets it. At the tier's bound, the operator decides to redesign, split, abandon or merge with an explicitly accepted and recorded risk exception.
+7. R-advisor, elon and R-architect run only on explicit operator request.
 
 ### Deferred follow-ups are siblings
 
@@ -60,7 +71,8 @@ already computes.
 - `invalid`
 - `question`
 - `reviewed`
-- `size:F-full`
-- `size:F-lite`
 - `size:S`
+- `size:M`
+- `size:L`
+- `size:XL`
 - `wontfix`
