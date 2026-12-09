@@ -31,6 +31,9 @@ jobs:
       - name: Typecheck
         run: uv run pyright
       - name: Test
+        env:
+          # Lua is installed above; fail the packaged resource harness if it is missing.
+          SENSE_REQUIRE_LUA: '1'
         run: uv run pytest
       - name: Test browser connector
         run: node --test tests/meeting_browser/*.test.mjs

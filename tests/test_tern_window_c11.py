@@ -153,8 +153,8 @@ end
 ])
 def test_window_callback_contract(tmp_path, scenario):
     if LUA is None:
-        if os.environ.get("CI", "").lower() == "true":
-            pytest.fail("CI requires a Lua interpreter for the packaged resource harness")
+        if os.environ.get("SENSE_REQUIRE_LUA", "").lower() in {"1", "true", "yes"}:
+            pytest.fail("SENSE_REQUIRE_LUA is set but no Lua interpreter is on PATH")
         pytest.skip("Lua interpreter unavailable for packaged resource harness")
     script = tmp_path / "window_harness.lua"
     script.write_text(HARNESS)
