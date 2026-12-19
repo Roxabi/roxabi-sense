@@ -137,7 +137,7 @@ deploy/         # systemd user unit
 | **L** | 7 | M + targeted risk reviewers |
 | **XL** | 8–10 | split into children at most L before any branch or worktree; never deliver the parent |
 
-Review budget and rules: `docs/agents/issue-tracker.md`.
+Review requirements: `docs/agents/issue-tracker.md`.
 
 - Orchestrator: only minor one-liners; else delegate BE → `backend-dev` · tests → `tester` · docs → `doc-writer` · infra → `devops` · fixes → `fixer`
 - **No product frontend** — never spawn `frontend-dev` for this repo
