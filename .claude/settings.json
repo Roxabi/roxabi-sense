@@ -1,6 +1,5 @@
 {
   "enabledPlugins": {
-    "agent-browser@agent-browser": true,
-    "context7@context7-marketplace": true
+    "agent-browser@agent-browser": true
   }
 }
